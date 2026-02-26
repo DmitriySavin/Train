@@ -1,5 +1,6 @@
 import { Component } from "react";
 import fetchArticlesApi from "./service/fetch";
+import { CityCards } from "./components/CityCards.jsx/CityCards";
 import "./App.css";
 
 class App extends Component {
@@ -24,13 +25,27 @@ class App extends Component {
 
     const { name } = this.state;
     const options = { name };
-    fetchArticlesApi(options).then((articlesApi) =>
-      this.setState((prevState) => ({
-        articles: [...prevState.articles, articlesApi],
-        name: "",
-      })),
-    );
+    fetchArticlesApi(options).then((articlesApi) => {
+      this.setState((prevState) => {
+        const updated = [...prevState.articles, articlesApi];
+        return {
+          articles: updated.slice(-3),
+          name: "",
+        };
+      });
+    });
     console.log(this.state.articles);
+  };
+
+  filteredArticles = (cardId) => {
+    console.log(cardId);
+    const filteredItems = this.state.articles.filter(
+      (article) => article.id !== cardId,
+    );
+
+    this.setState(() => ({
+      articles: [...filteredItems],
+    }));
   };
 
   render() {
@@ -44,11 +59,14 @@ class App extends Component {
         />
 
         <button type="submit">Search</button>
-        <ul>
+        <ul className="list">
           {this.state.articles.map((article) => (
-            <li key={article.id}>
-              <h2>Temperature: {article.main.temp}</h2>
-            </li>
+            <CityCards
+              key={article.id}
+              article={article}
+              filteredArticles={this.filteredArticles}
+              id={article.id}
+            />
           ))}
         </ul>
       </form>
